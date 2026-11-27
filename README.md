@@ -187,6 +187,19 @@ by signing in and are added in FirstReply; their settings can be changed here.
 | `webhook_rotate_secret` | Generate a new signing secret (returned once) |
 | `filter_list` / `filter_get` / `filter_create` / `filter_update` / `filter_delete` | Saved conversation filters |
 
+### Feedback
+
+| Tool | Description |
+|------|-------------|
+| `feedback_send` | Tell the FirstReply team what is missing, broken or confusing in these tools or in FirstReply |
+
+An assistant can send feedback on its own judgment, for example when a tool
+fails or cannot do what the user asked, and passes on what the user says. It
+writes in its own words, without customer data, and tells the user what it
+sent. The message goes to the FirstReply team by email with the account that
+sent it, so the team can answer; an account can send 10 messages an hour, and
+an organization that is read only (trial over) can still send them.
+
 Not covered, by design: authentication and profile endpoints, channel creation and
 OAuth connections, knowledge source creation, billing, attachments and CSV
 import / export, publishing posts right away, approving posts, media

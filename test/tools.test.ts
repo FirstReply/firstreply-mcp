@@ -734,3 +734,52 @@ test('postFile streams the file as multipart form data', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test('feedback_send goes to the team with where it came from', async () => {
+  const { client, calls } = fakeClient();
+  const result = await dispatchTool(client, 'feedback_send', {
+    organizationId: 'org',
+    message: 'conversation_list cannot filter by the team of the assignee.',
+    category: 'missing_feature',
+    tool: 'conversation_list',
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].path, '/v1/organizations/org/feedback');
+  const body = calls[0].body as Record<string, string>;
+  assert.equal(body.message, 'conversation_list cannot filter by the team of the assignee.');
+  assert.equal(body.category, 'missing_feature');
+  assert.equal(body.tool, 'conversation_list');
+  // Without a word from the user it is the assistant's own assessment
+  assert.equal(body.author, 'agent');
+  assert.equal(body.source, 'mcp');
+  assert.match(body.client, /^firstreply-mcp \d+\.\d+\.\d+/);
+  assert.equal((result as { sent: boolean }).sent, true);
+});
+
+test('feedback_send passes on what the user said and needs a real message', async () => {
+  const { client, calls } = fakeClient();
+  await dispatchTool(client, 'feedback_send', {
+    organizationId: 'org',
+    message: 'The user wants to approve posts from the assistant.',
+    author: 'user',
+  });
+  assert.equal((calls[0].body as Record<string, string>).author, 'user');
+  assert.equal((calls[0].body as Record<string, string>).category, 'other');
+
+  calls.length = 0;
+  await assert.rejects(dispatchTool(client, 'feedback_send', { organizationId: 'org', message: 'bad' }), /message/);
+  await assert.rejects(
+    dispatchTool(client, 'feedback_send', { organizationId: 'org', message: 'Something is off here.', category: 'rant' }),
+    /category/,
+  );
+  assert.equal(calls.length, 0);
+});
+
+test('feedback_send changes nothing in the workspace and deletes nothing', () => {
+  const tool = TOOL_DEFINITIONS.find((definition) => definition.name === 'feedback_send');
+  assert.ok(tool);
+  assert.equal(tool.annotations.readOnlyHint, false);
+  assert.equal(tool.annotations.destructiveHint, false);
+});

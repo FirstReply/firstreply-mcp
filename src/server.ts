@@ -5,11 +5,11 @@
  * or per-connection (stdio) factory the SDK calls.
  */
 
-import { createRequire } from 'node:module';
 import { McpServer, ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { FirstReplyApiError, FirstReplyClient } from './client.js';
 import { dispatchTool, TOOL_DEFINITIONS } from './tools.js';
+import { SERVER_NAME, SERVER_VERSION } from './version.js';
 import {
   readWidget,
   toolWidgetMeta,
@@ -21,10 +21,7 @@ import {
   widgetUri,
 } from './widgets.js';
 
-const { version } = createRequire(import.meta.url)('../../package.json') as { version: string };
-
-export const SERVER_NAME = 'firstreply-mcp';
-export const SERVER_VERSION: string = version;
+export { SERVER_NAME, SERVER_VERSION };
 
 export interface FirstReplyServerOptions {
   /** Bearer token: an organization API key ("fr_...") or the access token of an OAuth sign-in (a user JWT). */

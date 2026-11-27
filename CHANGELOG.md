@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `feedback_send` tells the FirstReply team what is missing, broken or
+  confusing in the tools or in FirstReply. An assistant can send it on its own
+  judgment or pass on what the user says; the team gets it by email with the
+  account that sent it.
 - The hosted server publishes an MCP Server Card at
   `/.well-known/mcp/server-card.json` (name, version, endpoint, sign-in).
 - `knowledge_source_create` (website and helpdesk sources),

@@ -19,6 +19,7 @@ import './tools/prompts.js';
 import './tools/webhooks.js';
 import './tools/filters.js';
 import './tools/posts.js';
+import './tools/feedback.js';
 
 export { TOOL_DEFINITIONS, dispatchTool } from './tools/registry.js';
 export type { ToolDefinition } from './tools/registry.js';
