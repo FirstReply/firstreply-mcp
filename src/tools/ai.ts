@@ -6,7 +6,7 @@ import { add, CONVERSATION_ID, optBool, ORG_ID, orgPath, READ, str } from './reg
 
 add(
   'ai_draft_reply',
-  'Generate an AI reply draft for a conversation using the organization\'s configured prompts and knowledge base. Returns the draft without sending it.',
+  'Generate an AI reply draft for a conversation using the organization\'s configured prompts and knowledge base. Returns the draft without sending it. The draft answers only what the knowledge base covers: openQuestions lists the customer\'s questions it leaves out, which need an answer before the reply is sent.',
   { organizationId: ORG_ID, conversationId: CONVERSATION_ID },
   READ,
   (client, args) => client.get(orgPath(args.organizationId, `/ai/complete/${args.conversationId}`)),
@@ -43,7 +43,7 @@ add(
 
 add(
   'ai_test',
-  'Simulate an incoming customer message: returns the classification the AI would assign, whether it would be spam, and the reply it would give, without creating a conversation. Useful to check classifications, prompts and knowledge.',
+  'Simulate an incoming customer message: returns the classification the AI would assign, whether it would be spam, and the reply it would give, without creating a conversation. openQuestions lists the questions the knowledge base does not answer: with any, an automatic reply would not be sent and the conversation would go to the team. Useful to check classifications, prompts and knowledge.',
   { organizationId: ORG_ID, message: str('The customer message to test.') },
   READ,
   (client, args) => client.post(orgPath(args.organizationId, '/ai/test'), { message: args.message }),
