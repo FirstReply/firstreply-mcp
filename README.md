@@ -148,6 +148,7 @@ FirstReply.
 
 | Tool | Description |
 |------|-------------|
+| `knowledge_retrieve` | Find the knowledge that answers a question, ranked, with the matching pages |
 | `knowledge_search` | Search or browse knowledge entries |
 | `knowledge_get` | Get one knowledge entry |
 | `knowledge_create` | Add a question / answer entry |

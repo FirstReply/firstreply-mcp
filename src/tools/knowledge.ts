@@ -11,6 +11,7 @@ import {
   optBool,
   optNum,
   optStr,
+  optStrList,
   ORG_ID,
   orgPath,
   PAGE,
@@ -74,6 +75,21 @@ add(
       sourceId: args.sourceId,
       ...paging(args),
     }),
+);
+
+add(
+  'knowledge_retrieve',
+  'Find the knowledge that answers a question, the way FirstReply finds it for its own replies: semantic and keyword search, ranked by how well each page answers the question, with the text of the matching pages (best first, relevance 1 to 3). Use it for questions ("how long does shipping to Austria take?"); knowledge_search finds entries by their words. The ranking takes about two seconds.',
+  {
+    organizationId: ORG_ID,
+    query: str('The question, in the words of the person asking.'),
+    context: optStrList('Further texts that help to find the answer, such as its English translation or earlier messages (the first four are used).'),
+    language: optStr('Two-letter language of the person asking (e.g. de): knowledge in several languages is limited to it and English.'),
+    limit: optNum('Most pages to return (default 6, at most 10).'),
+    rerank: optBool('false skips the ranking: faster, less precise (default true).'),
+  },
+  READ,
+  (client, { organizationId, ...fields }) => client.post(orgPath(organizationId, '/knowledge/retrieve'), fields),
 );
 
 add(

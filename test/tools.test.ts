@@ -609,6 +609,26 @@ test('post_media_upload only fetches public https addresses', async () => {
   }
 });
 
+test('knowledge_retrieve posts the question with its options', async () => {
+  const { client, calls } = fakeClient({
+    'POST /v1/organizations/org/knowledge/retrieve': { items: [{ id: 'k1', title: 'Shipping', relevance: 3 }] },
+  });
+  const result = await dispatchTool(client, 'knowledge_retrieve', {
+    organizationId: 'org',
+    query: 'How long does shipping to Austria take?',
+    language: 'en',
+    rerank: false,
+  });
+  assert.deepEqual(calls, [
+    {
+      method: 'POST',
+      path: '/v1/organizations/org/knowledge/retrieve',
+      body: { query: 'How long does shipping to Austria take?', language: 'en', rerank: false },
+    },
+  ]);
+  assert.deepEqual(result, { items: [{ id: 'k1', title: 'Shipping', relevance: 3 }] });
+});
+
 test('knowledge_source_create sends the settings as JSON and returns no configuration', async () => {
   const { client, calls } = fakeClient({
     'POST /v1/organizations/org/knowledge-sources': { id: 's1', name: 'Docs', configuration: '{"baseUrl":"https://example.com"}' },
