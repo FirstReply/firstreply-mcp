@@ -11,6 +11,10 @@ interface Target {
   content?: string;
   url?: string;
   error?: string;
+  /** What did not work on the published post (cover, first comment) */
+  warning?: string;
+  /** The first comment is posted */
+  firstComment?: boolean;
 }
 
 interface Post {
@@ -22,6 +26,7 @@ interface Post {
   timezone?: string;
   author?: string;
   media: number;
+  cover?: boolean;
   targets: Target[];
 }
 
@@ -64,6 +69,7 @@ function PostView({ post }: { post: Post }) {
       {post.media > 0 && (
         <p className="fr-muted">
           {post.media} {t('media')}
+          {post.cover && ` · ${t('withCover')}`}
         </p>
       )}
       <ul className="fr-list">
@@ -72,6 +78,7 @@ function PostView({ post }: { post: Post }) {
             <div className="fr-row">
               <span className="fr-strong fr-grow">{platformName(target.platform)}</span>
               {target.content && <Badge>{t('ownText')}</Badge>}
+              {target.firstComment && <Badge tone="success">{t('firstCommentPosted')}</Badge>}
               {target.status !== post.status && <Status status={target.status} />}
               {target.url && <Button onClick={() => openLink(target.url!)}>{t('view')}</Button>}
             </div>
@@ -79,6 +86,11 @@ function PostView({ post }: { post: Post }) {
             {target.error && (
               <p className="fr-muted" role="alert">
                 {target.error}
+              </p>
+            )}
+            {target.warning && (
+              <p className="fr-muted" role="status">
+                {target.warning}
               </p>
             )}
           </li>

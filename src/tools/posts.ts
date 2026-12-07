@@ -39,6 +39,7 @@ const SETTINGS_BY_PLATFORM = [
   'GOOGLE_BUSINESS: topicType STANDARD, EVENT or OFFER; actionType NONE, BOOK, ORDER, SHOP, LEARN_MORE, SIGN_UP or CALL with actionUrl; events and offers: eventTitle, startDate and endDate (YYYY-MM-DD), startTime and endTime (HH:mm); offers: couponCode, redeemUrl, terms.',
   'MASTODON: visibility public, unlisted or private; spoilerText (content warning).',
   'TELEGRAM: silent (no notification).',
+  'MESSENGER (Facebook Page), INSTAGRAM, LINKEDIN and YOUTUBE: firstComment, a comment the account posts under its own post right after it went live, e.g. for a link or hashtags (Facebook up to 8000 characters, Instagram 2200, LinkedIn 1250, YouTube 10000; not on Instagram stories, YouTube videos made for kids or private ones). If it cannot be posted, the post stays published and the target\'s warning says why; firstCommentId is set once it is there.',
 ].join(' ');
 const TARGETS = z
   .array(
@@ -57,10 +58,16 @@ const MEDIA = z
     z.object({
       id: str('The media id from post_media_upload.'),
       altText: optStr('Description of the image for people who cannot see it.'),
+      cover: z
+        .boolean()
+        .describe(
+          'This image is the cover of the post\'s one video, not a file of the post: Instagram Reels, Facebook, LinkedIn and YouTube (thumbnail), Mastodon and Telegram show it. At most one, JPEG or PNG (Instagram: JPEG up to 8 MB, YouTube: up to 2 MB). Other channels ignore it.',
+        )
+        .optional(),
     }),
   )
   .describe(
-    'Images or videos of the post, in order, uploaded with post_media_upload. Instagram, TikTok and YouTube need media; what each channel accepts is checked when the post is saved.',
+    'Images or videos of the post, in order, uploaded with post_media_upload, plus an optional cover image for its video (cover true). Instagram, TikTok and YouTube need media; what each channel accepts is checked when the post is saved.',
   )
   .optional();
 const TIMEZONE = optStr('IANA time zone the post is planned in, e.g. Europe/Vienna. Shown in the calendar.');
@@ -79,7 +86,7 @@ interface Post {
   content?: string;
   timezone?: string;
   targets?: { channelId: string; content?: string | null; settings?: string | null }[];
-  media?: { id: string; altText?: string | null }[];
+  media?: { id: string; altText?: string | null; cover?: boolean }[];
 }
 
 interface TargetArgs {
@@ -142,7 +149,8 @@ function postUpdate(post: Post, replace?: Post['targets'], media?: Post['media']
             : target,
         )
       : targets,
-    media: (media ?? post.media ?? []).map(({ id, altText }) => ({ id, altText })),
+    // The cover flag goes back too: without it the cover would be published as a file of the post
+    media: (media ?? post.media ?? []).map(({ id, altText, cover }) => ({ id, altText, ...(cover ? { cover } : {}) })),
   };
 }
 
@@ -175,7 +183,7 @@ add(
 
 add(
   'post_get',
-  'Get a social media post by id: text, status, schedule, media and its targets (one per channel) with publish state, error, link to the published post and latest metrics.',
+  'Get a social media post by id: text, status, schedule, media (cover true marks the cover image of the video) and its targets (one per channel) with publish state, error, warning (what did not work on a published post, such as a refused cover or first comment), firstCommentId once the first comment is posted, link to the published post and latest metrics.',
   { organizationId: ORG_ID, postId: POST_ID },
   READ,
   (client, args) => client.get(postPath(args.organizationId, args.postId)),
@@ -238,7 +246,7 @@ add(
 
 add(
   'post_media_upload',
-  'Upload an image or video for a post from a public https address (JPEG, PNG, WebP or GIF, MP4 or MOV, up to 1 GB; the address has to report the file size). Returns the media with its id: pass it as media to post_create or post_schedule. An upload no post uses is removed after a while.',
+  'Upload an image or video for a post from a public https address (JPEG, PNG, WebP or GIF, MP4 or MOV, up to 1 GB; the address has to report the file size). Returns the media with its id: pass it as media to post_create or post_schedule, with cover true for an image that is the cover of the post\'s video. An upload no post uses is removed after a while.',
   {
     organizationId: ORG_ID,
     url: str('Public https:// address of the file. Private or local addresses are refused.'),

@@ -579,6 +579,21 @@ test('post_schedule takes targets with their own text and settings, and media', 
   assert.deepEqual(updated.media, [{ id: 'm0', altText: undefined }]);
 });
 
+test('post_reschedule keeps the cover image a cover', async () => {
+  const at = inAnHour();
+  const { client, calls } = fakeClient({
+    'GET /v1/organizations/org/posts/p1': {
+      ...scheduledPost,
+      media: [{ id: 'v1', altText: null, cover: false }, { id: 'c1', altText: null, cover: true }],
+    },
+  });
+  await dispatchTool(client, 'post_reschedule', { organizationId: 'org', postId: 'p1', scheduledAt: at });
+  assert.deepEqual((calls[1].body as { media: unknown }).media, [
+    { id: 'v1', altText: null },
+    { id: 'c1', altText: null, cover: true },
+  ]);
+});
+
 test('post_media_upload only fetches public https addresses', async () => {
   const { client, calls } = fakeClient();
   for (const url of ['http://example.com/a.jpg', 'https://127.0.0.1/a.jpg', 'https://[::1]/a.jpg', 'https://169.254.169.254/latest', 'https://localhost/a.jpg', 'file:///etc/passwd']) {

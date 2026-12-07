@@ -128,7 +128,9 @@ function postView(post: Json): Json {
     publishedAt: post.publishedAt,
     timezone: post.timezone ?? undefined,
     author: post.authorName,
-    media: Array.isArray(post.media) ? post.media.length : 0,
+    // The cover image of the video is not one of the post's files
+    media: Array.isArray(post.media) ? post.media.filter((file: Json) => !file?.cover).length : 0,
+    cover: Array.isArray(post.media) && post.media.some((file: Json) => file?.cover) ? true : undefined,
     targets: (Array.isArray(post.targets) ? post.targets : []).map((target: Json) => ({
       channelId: target.channelId,
       platform: target.platform,
@@ -136,6 +138,8 @@ function postView(post: Json): Json {
       content: typeof target.content === 'string' ? target.content.slice(0, 3000) : undefined,
       url: target.externalUrl,
       error: clip(target.error, 200),
+      warning: clip(target.warning, 200),
+      firstComment: target.firstCommentId ? true : undefined,
     })),
   };
 }

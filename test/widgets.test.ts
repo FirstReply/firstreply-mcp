@@ -69,6 +69,19 @@ test('widget data is a trimmed view of the result', () => {
     'status',
   ]);
 
+  const published = widgetData('post_get', { organizationId: 'o1' }, {
+    id: 'p2',
+    status: 'PUBLISHED',
+    media: [{ id: 'v1' }, { id: 'c1', cover: true }],
+    targets: [{ channelId: 'ch1', platform: 'YOUTUBE', status: 'PUBLISHED', firstCommentId: 'Ugx1', warning: 'YouTube did not take the cover image.' }],
+  }) as { post: { media: number; cover?: boolean; targets: Array<Record<string, unknown>> } };
+  // The cover is shown apart from the files
+  assert.equal(published.post.media, 1);
+  assert.equal(published.post.cover, true);
+  assert.equal(published.post.targets[0].firstComment, true);
+  assert.equal(published.post.targets[0].warning, 'YouTube did not take the cover image.');
+  assert.ok(!JSON.stringify(published).includes('Ugx1'));
+
   assert.equal((widgetData('conversation_reply', { message: 'Hi', draft: true }, { id: 'm1' }) as { title: string }).title, 'Draft saved');
   assert.equal((widgetData('conversation_reply', { message: 'Hi' }, { id: 'm1' }) as { title: string }).title, 'Reply sent');
   const connect = widgetData('channel_connect', {}, { authUrl: 'https://example.com/login', next: '...' }) as {
