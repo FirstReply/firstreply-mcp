@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `knowledge_retrieve` finds the knowledge that answers a question the way
+  FirstReply finds it for its own replies: semantic and keyword search, ranked
+  by how well each page answers it, with the text of the matching pages. It
+  takes context texts, the asker's language, a `limit` (default 6, at most 10)
+  and `rerank: false` for the faster search order.
+
+### Changed
+
+- The webhook tools name the events `conversation.close`,
+  `conversation.reopen` and `member.update`, which FirstReply now sends.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
