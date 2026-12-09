@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `conversation.reopen` and `member.update`, which FirstReply now sends.
 - `knowledge_update` says that synced entries are read only; FirstReply now
   refuses to change them, as the web app does.
+- `channel_create` and `channel_update` take `emailSmtpHost` for mail servers
+  whose SMTP host differs from the IMAP host, and no longer offer `emailSsl`,
+  which never did anything: the port decides the encryption.
 
 ## [0.4.0] - 2026-12-07
 
