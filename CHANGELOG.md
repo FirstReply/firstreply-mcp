@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The webhook tools name the events `conversation.close`,
   `conversation.reopen` and `member.update`, which FirstReply now sends.
+- `knowledge_update` says that synced entries are read only; FirstReply now
+  refuses to change them, as the web app does.
 
 ## [0.4.0] - 2026-12-07
 

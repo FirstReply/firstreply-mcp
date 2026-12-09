@@ -117,7 +117,7 @@ add(
 
 add(
   'knowledge_update',
-  'Update a knowledge entry. Only provide fields to change.',
+  'Update a knowledge entry the team wrote. Only provide fields to change. Entries a knowledge source synced are read only: change them at their source.',
   {
     organizationId: ORG_ID,
     knowledgeId: KNOWLEDGE_ID,
