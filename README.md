@@ -201,11 +201,11 @@ sent. The message goes to the FirstReply team by email with the account that
 sent it, so the team can answer; an account can send 10 messages an hour, and
 an organization that is read only (trial over) can still send them.
 
-Not covered, by design: authentication and profile endpoints, channel creation and
-OAuth connections, knowledge source creation, billing, attachments and CSV
-import / export, publishing posts right away, approving posts, media
-uploads, comment moderation and private replies to comments. Those stay in the
-FirstReply web app.
+Not covered, by design: authentication and profile endpoints, billing, CSV
+import / export, publishing posts right away (a post is scheduled at least ten
+minutes ahead), approving posts, deleting posts or channels, comment
+moderation and private replies to comments. Those stay in the FirstReply web
+app.
 
 ## Widgets
 
