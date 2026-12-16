@@ -20,11 +20,19 @@ export function apiUrl(): string {
   return trimSlash(process.env.FIRSTREPLY_API_URL ?? DEFAULT_API_URL);
 }
 
+/**
+ * The scopes a host asks for: the OpenID scopes of the API's authorization server, which give
+ * ChatGPT the verified address from the UserInfo endpoint. They change nothing in what a
+ * sign-in reaches.
+ */
+export const OAUTH_SCOPES = ['openid', 'profile', 'email'];
+
 /** Protected resource metadata (RFC 9728): where an MCP host's OAuth discovery starts. */
 export function protectedResourceMetadata(): Record<string, unknown> {
   return {
     resource: serverUrl(),
     authorization_servers: [apiUrl()],
+    scopes_supported: OAUTH_SCOPES,
     bearer_methods_supported: ['header'],
     resource_documentation: 'https://docs.firstreply.ai/developers/mcp-server',
   };

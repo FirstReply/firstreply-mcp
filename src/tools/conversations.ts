@@ -143,7 +143,7 @@ add(
       .describe('Files to send along, each as returned by attachment_upload.')
       .optional(),
   },
-  DESTRUCTIVE,
+  { ...DESTRUCTIVE, openWorldHint: true },
   async (client, args) => {
     if (args.internal && args.draft) {
       throw new Error('internal and draft cannot both be true.');
@@ -218,7 +218,7 @@ add(
     contactId: optStr('Move the conversation to another contact (see contact_list).'),
     spam: optBool('Spam flag.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   (client, { organizationId, conversationId, ...fields }) =>
     client.put(conversationPath(organizationId, conversationId), fields),
 );

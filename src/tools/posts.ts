@@ -12,6 +12,7 @@ import type { FirstReplyClient } from '../client.js';
 import { openRemoteFile, putStream } from '../media.js';
 import {
   add,
+  DESTRUCTIVE,
   epochMillis,
   LIMIT,
   optDate,
@@ -307,7 +308,7 @@ add(
     scheduledAt: SCHEDULED_AT,
     timezone: TIMEZONE,
   },
-  WRITE,
+  { ...WRITE, openWorldHint: true },
   async (client, args) => {
     const scheduledAt = scheduleTime(args.scheduledAt);
     const targets = targetsOf(args);
@@ -347,7 +348,7 @@ add(
     scheduledAt: SCHEDULED_AT,
     timezone: TIMEZONE,
   },
-  WRITE,
+  { ...DESTRUCTIVE, openWorldHint: true },
   async (client, args) => {
     const scheduledAt = scheduleTime(args.scheduledAt);
     const path = postPath(args.organizationId, args.postId);

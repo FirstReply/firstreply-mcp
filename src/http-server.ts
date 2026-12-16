@@ -34,7 +34,7 @@ const PORT = Number(process.env.PORT ?? 8080);
 const PUBLIC_DIR = fileURLToPath(new URL('../../public', import.meta.url));
 const ENDPOINT_PATH = process.env.MCP_ENDPOINT_PATH ?? '/';
 
-const mcpHandler = createMcpHandler(({ authInfo }) => createServer({ token: authInfo?.token }), {
+const mcpHandler = createMcpHandler(({ authInfo }) => createServer({ token: authInfo?.token, hosted: true }), {
   legacy: 'stateless',
   onerror: (error) => console.error('[MCP] handler:', error),
 });
@@ -69,6 +69,17 @@ app.get('/health', (_req: Request, res: Response) => {
 // Protected resource metadata (RFC 9728), also under the endpoint's path as hosts may ask for it
 app.get(['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/*'], (_req: Request, res: Response) => {
   res.set('Cache-Control', 'public, max-age=3600').json(protectedResourceMetadata());
+});
+
+// OpenAI's domain verification for the plugin directory: the token from the portal's "Verify
+// Domain" step as plain text. It is public by design; without one the answer is 404.
+app.get('/.well-known/openai-apps-challenge', (_req: Request, res: Response) => {
+  const token = process.env.OPENAI_APPS_CHALLENGE?.trim();
+  if (!token) {
+    res.status(404).end();
+    return;
+  }
+  res.type('text/plain').send(token);
 });
 
 // MCP Server Card (SEP-1649): what this server is and where its endpoint is, without connecting

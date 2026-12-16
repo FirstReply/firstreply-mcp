@@ -78,7 +78,7 @@ add(
     description: optStr('Free text notes about the contact.'),
     fields: FIELDS,
   },
-  WRITE,
+  DESTRUCTIVE,
   (client, { organizationId, contactId, ...fields }) => client.put(contactPath(organizationId, contactId), fields),
 );
 

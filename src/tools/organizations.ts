@@ -8,12 +8,64 @@ import { add, DESTRUCTIVE, num, optNum, optStr, ORG_ID, orgPath, READ, str, WRIT
 // Organization
 // ---------------------------------------------------------------------------
 
+/**
+ * The fields of an organization the tools return. A list of what may go out rather than of what
+ * may not, so the subscription state (trial, expiry, cancellation, checkout) never reaches an
+ * assistant, also when the API adds to it: OpenAI's review refuses billing and payment state in
+ * tool results (rule 4.2b-c).
+ */
+const ORGANIZATION_FIELDS = [
+  'id',
+  'name',
+  'description',
+  'language',
+  'plan',
+  'permission',
+  'numChannels',
+  'maxChannels',
+  'numMembers',
+  'maxMembers',
+  'maxPosts',
+  'postsRequireApproval',
+  'autoCloseInactivityDays',
+  'emailDailySummary',
+  'emailWeeklySummary',
+  'emailMonthlySummary',
+  'aiPromptEgo',
+  'aiPromptConfig',
+  'aiPromptClassification',
+] as const;
+
+/** The usage fields the tools return: counts and limits, without the subscription state. */
+const USAGE_FIELDS = [
+  'plan',
+  'numChannels',
+  'maxChannels',
+  'numMembers',
+  'maxMembers',
+  'numPosts',
+  'maxPosts',
+  'channelsLimitReached',
+  'membersLimitReached',
+  'postsLimitReached',
+] as const;
+
+function pick(value: unknown, fields: readonly string[]): Record<string, unknown> {
+  const source = (value ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(fields.filter((field) => source[field] !== undefined).map((field) => [field, source[field]]));
+}
+
 add(
   'organization_list',
   'List the organizations the token can access, including ids, names and plans: an organization API key sees only its own organization. Use the organizationId in all other tools.',
   {},
   READ,
-  (client) => client.get('/v1/organizations', { sort: 'name', order: 'asc', page: 1, limit: 50 }),
+  async (client) => {
+    const page = (await client.get('/v1/organizations', { sort: 'name', order: 'asc', page: 1, limit: 50 })) as {
+      items?: unknown[];
+    };
+    return { ...page, items: (page.items ?? []).map((organization) => pick(organization, ORGANIZATION_FIELDS)) };
+  },
 );
 
 add(
@@ -21,7 +73,7 @@ add(
   'Get an organization: name, default language, description, plan, auto-close setting and the custom AI prompts (persona, reply instructions, classification instructions).',
   { organizationId: ORG_ID },
   READ,
-  (client, args) => client.get(orgPath(args.organizationId)),
+  async (client, args) => pick(await client.get(orgPath(args.organizationId)), ORGANIZATION_FIELDS),
 );
 
 add(
@@ -43,16 +95,17 @@ add(
       'Custom instructions for classifying incoming messages. Empty restores the default.',
     ),
   },
-  WRITE,
-  (client, { organizationId, ...fields }) => client.put(orgPath(organizationId), fields),
+  DESTRUCTIVE,
+  async (client, { organizationId, ...fields }) =>
+    pick(await client.put(orgPath(organizationId), fields), ORGANIZATION_FIELDS),
 );
 
 add(
   'organization_usage',
-  'Plan and usage of an organization: plan name, trial / active / cancelled state, channel and member counts against the plan limits.',
+  'Usage of an organization: the plan name and the channels, members and social media posts of this month, each against its limit.',
   { organizationId: ORG_ID },
   READ,
-  (client, args) => client.get(orgPath(args.organizationId, '/usage')),
+  async (client, args) => pick(await client.get(orgPath(args.organizationId, '/usage')), USAGE_FIELDS),
 );
 
 // ---------------------------------------------------------------------------
@@ -86,7 +139,7 @@ add(
     email: str('Email address of the person to add.'),
     permission: num(PERMISSION),
   },
-  WRITE,
+  { ...WRITE, openWorldHint: true },
   (client, args) =>
     client.post(orgPath(args.organizationId, '/members'), { email: args.email, permission: args.permission }),
 );
@@ -99,7 +152,7 @@ add(
     memberId: str('The organization member id (see member_list).'),
     permission: num(PERMISSION),
   },
-  WRITE,
+  DESTRUCTIVE,
   (client, args) => client.put(orgPath(args.organizationId, `/members/${args.memberId}`), { permission: args.permission }),
 );
 
@@ -126,21 +179,8 @@ add(
   (client, args) => client.get(orgPath(args.organizationId, '/apiKeys'), { page: 1, limit: 50 }),
 );
 
-add(
-  'api_key_create',
-  'Create a new named API key for an organization. The response contains the plaintext key exactly once: relay it to the user immediately and treat it as a secret; it cannot be retrieved later. Requires a signed-in admin or owner: an organization API key cannot create API keys.',
-  {
-    organizationId: ORG_ID,
-    name: str('A descriptive name for the key, e.g. the integration that will use it.'),
-    expirationDays: optNum('Days until the key expires. Omit or 0 for a key that never expires.'),
-  },
-  WRITE,
-  (client, args) =>
-    client.post(orgPath(args.organizationId, '/apiKeys'), {
-      name: args.name,
-      expirationDays: args.expirationDays ?? 0,
-    }),
-);
+// No tool creates an API key: the key would be in the conversation's history, which the host
+// keeps. The user creates keys in FirstReply, as the in-app assistant asks them to.
 
 add(
   'api_key_delete',

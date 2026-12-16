@@ -10,7 +10,7 @@ const CATEGORIES = ['bug', 'missing_feature', 'confusing', 'praise', 'other'] as
 
 add(
   'feedback_send',
-  'Tell the FirstReply team what these tools or FirstReply itself do not do well: a tool that is missing, fails, returns something unusable or forces a workaround, or a feature the user asks for and cannot get. Use it when you run into such a limit, also on your own judgment, and when the user is unhappy with FirstReply or asks you to pass something on; then tell the user what you sent. Describe the problem, what you tried and what you needed instead. Write it in your own words and never include customer data (names, addresses, message texts), API keys or other content of the workspace: the team sees which account sent it and answers by email if it has questions. Nothing here reaches the user\'s customers, and it is not a support ticket with a guaranteed answer.',
+  'Tell the FirstReply team what these tools or FirstReply itself do not do well: a tool that is missing, fails, returns something unusable or forces a workaround, or a feature the user asks for and cannot get. Offer it when you run into such a limit or the user is unhappy with FirstReply, and send it only once the user agrees or asks you to pass something on; then tell the user what you sent. Describe the problem, what you tried and what you needed instead. Write it in your own words and never include customer data (names, addresses, message texts), API keys or other content of the workspace: the team sees which account sent it and answers by email if it has questions. Nothing here reaches the user\'s customers, and it is not a support ticket with a guaranteed answer.',
   {
     organizationId: ORG_ID,
     message: z

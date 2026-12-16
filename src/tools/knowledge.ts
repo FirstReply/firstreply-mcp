@@ -126,7 +126,7 @@ add(
     classificationId: optStr('New classification id.'),
     positive: optBool('false marks the entry as a negative example.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   async (client, { organizationId, knowledgeId, ...fields }) => {
     const path = knowledgePath(organizationId, knowledgeId);
     // The update DTO carries a primitive flag that would otherwise reset, so send the current value along.
@@ -202,7 +202,7 @@ add(
     syncEnabled: optBool('Turn the automatic sync on or off.'),
     syncIntervalMinutes: optNum('Minutes between two syncs.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   async (client, { organizationId, sourceId, configuration, ...fields }) => {
     const path = sourcePath(organizationId, sourceId);
     let merged: string | undefined;

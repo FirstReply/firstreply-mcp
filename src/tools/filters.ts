@@ -125,7 +125,7 @@ add(
     color: optNum('Color index shown in the app.'),
     ...CRITERIA,
   },
-  WRITE,
+  DESTRUCTIVE,
   async (client, { organizationId, filterId, name, color, ...criteria }) => {
     const path = filterPath(organizationId, filterId);
     // The update DTO carries primitive fields that would otherwise reset, so merge with the current values.

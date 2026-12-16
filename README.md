@@ -16,7 +16,9 @@ over stdio and HTTP, built on the v2 MCP TypeScript SDK.
 
 Tools are named `resource_action`. Every organization-scoped tool takes an
 `organizationId` (see `organization_list`). Tools that send something to a
-customer or delete data are annotated as destructive.
+customer, change existing data or delete it are annotated as destructive; tools
+that reach people or places outside the workspace (replies, invitations, posts,
+webhooks, fetched addresses) as open world.
 
 ### Organization, members & API keys
 
@@ -25,14 +27,13 @@ customer or delete data are annotated as destructive.
 | `organization_list` | List accessible organizations |
 | `organization_get` | Get an organization with its settings and AI prompts |
 | `organization_update` | Update name, language, auto-close and the custom AI prompts |
-| `organization_usage` | Plan, trial state and channel / member counts against the limits |
+| `organization_usage` | Plan and the channels, members and posts of the month against the limits |
 | `member_list` | List organization members |
 | `member_get` | Get one member |
 | `member_create` | Invite a member by email with a permission level (signed-in account only) |
 | `member_update` | Change a member's permission level (signed-in account only) |
 | `member_delete` | Remove a member (destructive, signed-in account only) |
 | `api_key_list` | List the organization's named API keys (metadata only) |
-| `api_key_create` | Create a named API key; plaintext returned once (signed-in account only) |
 | `api_key_delete` | Delete (revoke) an API key (destructive, signed-in account only) |
 
 ### Channels
@@ -185,7 +186,6 @@ by signing in and are added in FirstReply; their settings can be changed here.
 | `prompt_list` / `prompt_get` / `prompt_create` / `prompt_update` / `prompt_delete` | Saved AI prompts |
 | `webhook_list` / `webhook_get` / `webhook_create` / `webhook_update` / `webhook_delete` | Webhooks and their events (including `post.create`, `post.update`, `post.delete`) |
 | `webhook_test` | Send a test event to a webhook |
-| `webhook_rotate_secret` | Generate a new signing secret (returned once) |
 | `filter_list` / `filter_get` / `filter_create` / `filter_update` / `filter_delete` | Saved conversation filters |
 
 ### Feedback
@@ -194,10 +194,10 @@ by signing in and are added in FirstReply; their settings can be changed here.
 |------|-------------|
 | `feedback_send` | Tell the FirstReply team what is missing, broken or confusing in these tools or in FirstReply |
 
-An assistant can send feedback on its own judgment, for example when a tool
-fails or cannot do what the user asked, and passes on what the user says. It
-writes in its own words, without customer data, and tells the user what it
-sent. The message goes to the FirstReply team by email with the account that
+An assistant offers to send feedback, for example when a tool fails or cannot
+do what the user asked, and sends it once the user agrees; it also passes on
+what the user asks it to. It writes in its own words, without customer data,
+and tells the user what it sent. The message goes to the FirstReply team by email with the account that
 sent it, so the team can answer; an account can send 10 messages an hour, and
 an organization that is read only (trial over) can still send them.
 
@@ -250,9 +250,13 @@ MCP server. The key is sent as `Authorization: Bearer`.
 API key requests run with the permissions of the organization owner: treat
 the key as a secret and rotate it by creating a new key and deleting the old
 one (in FirstReply, signed in). A key works with the organization's data, not
-with the account itself: it cannot invite, change or remove members, create or
-delete API keys, delete the organization or open the billing portal. Those
-tools need the account sign-in.
+with the account itself: it cannot invite, change or remove members, delete
+API keys, delete the organization or open the billing portal. Those tools need
+the account sign-in.
+
+No tool creates an API key or a webhook signing secret: a secret in a tool
+result stays in the conversation's history. Create keys and rotate webhook
+secrets in FirstReply.
 
 A key only reaches its own organization: `organization_list` returns just
 that organization, and requests for any other organization are refused with

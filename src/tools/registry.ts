@@ -33,6 +33,11 @@ interface RegisteredTool {
 const definitions: ToolDefinition[] = [];
 const registered = new Map<string, RegisteredTool>();
 
+// The hints the Claude and ChatGPT directories review. An update overwrites what was there, which
+// the MCP spec counts as destructive (only additive changes are not), so every update is
+// DESTRUCTIVE, as are deletes and what cannot be taken back. openWorldHint stays false for what
+// stays inside the workspace and is true for what reaches people or places outside it: replies
+// to customers, invitations, posts, webhook deliveries and fetches of public addresses.
 export const READ: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const WRITE: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
 export const DESTRUCTIVE: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };

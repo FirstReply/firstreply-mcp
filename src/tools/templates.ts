@@ -64,7 +64,7 @@ add(
     language: optStr('Two-letter language code of the text.'),
     parentId: optStr('Id of the template this one is a language variant of.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   (client, { organizationId, templateId, ...fields }) =>
     client.put(templatePath(organizationId, templateId), {
       ...fields,

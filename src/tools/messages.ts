@@ -40,7 +40,7 @@ add(
     language: optStr('Two-letter language code of the text.'),
     translation: optStr('The text as the agent wrote it, when message is a translation of it.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   async (client, args) => {
     const path = messagePath(args.organizationId, args.messageId);
     const current = (await client.get(path)) as { draft?: boolean; internal?: boolean };
@@ -61,7 +61,7 @@ add(
   'message_send',
   'Send a draft message to the customer through the conversation\'s channel. Irreversible: only call it after the user approved the draft (read it with message_get first).',
   { organizationId: ORG_ID, messageId: MESSAGE_ID },
-  DESTRUCTIVE,
+  { ...DESTRUCTIVE, openWorldHint: true },
   (client, args) => client.post(messagePath(args.organizationId, args.messageId, '/send')),
 );
 

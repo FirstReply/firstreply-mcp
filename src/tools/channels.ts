@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { add, optBool, optEnum, optNum, optStr, ORG_ID, orgPath, READ, str, WRITE } from './registry.js';
+import { add, DESTRUCTIVE, optBool, optEnum, optNum, optStr, ORG_ID, orgPath, READ, str, WRITE } from './registry.js';
 
 const CHANNEL_ID = str('The channel id (see channel_list).');
 
@@ -188,7 +188,7 @@ add(
     emailSignature: optStr('EMAIL: signature added to replies (HTML).'),
     ...CHANNEL_SETTINGS,
   },
-  { ...WRITE, openWorldHint: true },
+  { ...DESTRUCTIVE, openWorldHint: true },
   async (client, args) => {
     const path = orgPath(args.organizationId, `/channels/${args.channelId}`);
     // The API finds the channel's contact from the whole channel (type, address, account),

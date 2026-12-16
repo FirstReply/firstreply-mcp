@@ -51,7 +51,7 @@ add(
     name: optStr('New name.'),
     text: optStr('New prompt text.'),
   },
-  WRITE,
+  DESTRUCTIVE,
   (client, { organizationId, promptId, ...fields }) => client.put(promptPath(organizationId, promptId), fields),
 );
 

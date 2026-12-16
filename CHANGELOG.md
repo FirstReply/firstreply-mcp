@@ -14,9 +14,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by how well each page answers it, with the text of the matching pages. It
   takes context texts, the asker's language, a `limit` (default 6, at most 10)
   and `rerank: false` for the faster search order.
+- The HTTP endpoint serves OpenAI's domain verification token at
+  `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE`, 404 without it).
 
 ### Changed
 
+- Every update tool and `post_reschedule` are marked destructive, since they
+  overwrite what was there. `conversation_reply`, `message_send`,
+  `member_create`, `post_schedule`, `post_reschedule`, `webhook_create` and
+  `webhook_update` are marked open world: they reach people or places outside
+  the workspace.
+- `organization_list`, `organization_get`, `organization_update` and
+  `organization_usage` return no subscription state (trial, expiry,
+  cancellation, checkout) any more, as the ChatGPT directory asks.
+- A feature outside the plan (402) names the plans page
+  `https://firstreply.ai/pricing` instead of asking to upgrade.
+- The tools of the HTTP endpoint declare their OAuth sign-in in
+  `_meta.securitySchemes`, and the protected resource metadata names the
+  scopes `openid`, `profile` and `email`: ChatGPT reads the verified address
+  from the API's new UserInfo endpoint for the domain restrictions of
+  Enterprise workspaces.
+- `feedback_send` is offered to the user and sent once they agree, no longer
+  on the assistant's own judgment: the message goes out with their account.
 - The webhook tools name the events `conversation.close`,
   `conversation.reopen` and `member.update`, which FirstReply now sends.
 - `knowledge_update` says that synced entries are read only; FirstReply now
@@ -24,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `channel_create` and `channel_update` take `emailSmtpHost` for mail servers
   whose SMTP host differs from the IMAP host, and no longer offer `emailSsl`,
   which never did anything: the port decides the encryption.
+
+### Removed
+
+- `api_key_create` and `webhook_rotate_secret`: their results held a secret,
+  which stayed in the conversation's history. Keys are created and webhook
+  secrets rotated in FirstReply.
 
 ## [0.4.0] - 2026-12-07
 

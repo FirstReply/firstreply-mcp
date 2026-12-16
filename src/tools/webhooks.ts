@@ -36,13 +36,13 @@ add(
 
 add(
   'webhook_create',
-  'Create a webhook that POSTs the given events to a URL. Deliveries are signed with a secret: call webhook_rotate_secret to obtain one.',
+  'Create a webhook that POSTs the given events to a URL. Deliveries are signed with a secret, which the user creates and copies in FirstReply\'s webhook settings (Rotate secret): no tool returns it, so it never sits in a conversation.',
   {
     organizationId: ORG_ID,
     target: str('HTTPS URL that receives the events.'),
     event: str(EVENTS),
   },
-  WRITE,
+  { ...WRITE, openWorldHint: true },
   (client, args) =>
     client.post(orgPath(args.organizationId, '/webhooks'), { target: args.target, event: args.event }),
 );
@@ -56,7 +56,7 @@ add(
     target: optStr('New target URL.'),
     event: optStr(EVENTS),
   },
-  WRITE,
+  { ...DESTRUCTIVE, openWorldHint: true },
   (client, { organizationId, webhookId, ...fields }) => client.put(webhookPath(organizationId, webhookId), fields),
 );
 
@@ -79,10 +79,3 @@ add(
   (client, args) => client.post(webhookPath(args.organizationId, args.webhookId, '/test')),
 );
 
-add(
-  'webhook_rotate_secret',
-  'Generate a new signing secret for a webhook. The response contains the secret exactly once; the previous secret stops validating immediately.',
-  { organizationId: ORG_ID, webhookId: WEBHOOK_ID },
-  WRITE,
-  (client, args) => client.post(webhookPath(args.organizationId, args.webhookId, '/rotate-secret')),
-);

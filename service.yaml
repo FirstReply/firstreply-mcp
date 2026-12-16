@@ -44,3 +44,7 @@ spec:
             # The OAuth resource identifier MCP hosts sign in for; the API accepts tokens for it
             - name: MCP_SERVER_URL
               value: "https://mcp.firstreply.ai"
+            # Token from the OpenAI plugin portal's "Verify Domain" step, served at
+            # /.well-known/openai-apps-challenge. It is public by design. Empty means 404.
+            - name: OPENAI_APPS_CHALLENGE
+              value: ""

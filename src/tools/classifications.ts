@@ -80,7 +80,7 @@ add(
     name: optStr('New name.'),
     ...SETTINGS,
   },
-  WRITE,
+  DESTRUCTIVE,
   async (client, { organizationId, classificationId, ...fields }) => {
     const path = classificationPath(organizationId, classificationId);
     // The update DTO carries primitive flags that would otherwise reset, so merge with the current values.

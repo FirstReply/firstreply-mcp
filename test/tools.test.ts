@@ -69,11 +69,71 @@ test('annotations follow the tool name', () => {
     if (/_(list|get|search|statistics|totals|status|impact|usage|thread|messages)$/.test(tool.name) || tool.name === 'search') {
       assert.equal(tool.annotations.readOnlyHint, true, `${tool.name} should be read-only`);
     }
-    if (/_delete$/.test(tool.name) || ['conversation_reply', 'message_send'].includes(tool.name)) {
+    // An update overwrites what was there: the directories expect it marked destructive
+    if (/_(delete|update)$/.test(tool.name) || ['conversation_reply', 'message_send', 'post_reschedule'].includes(tool.name)) {
       assert.equal(tool.annotations.destructiveHint, true, `${tool.name} should be destructive`);
       assert.equal(tool.annotations.readOnlyHint, false);
     }
   }
+});
+
+test('tools that reach people or places outside the workspace are open world', () => {
+  const outside = [
+    'conversation_reply',
+    'message_send',
+    'member_create',
+    'post_schedule',
+    'post_reschedule',
+    'post_media_upload',
+    'webhook_create',
+    'webhook_update',
+    'webhook_test',
+  ];
+  for (const name of outside) {
+    const tool = TOOL_DEFINITIONS.find((definition) => definition.name === name);
+    assert.ok(tool, name);
+    assert.equal(tool.annotations.openWorldHint, true, `${name} should be open world`);
+  }
+});
+
+test('no tool creates an API key or a webhook secret, which would stay in the conversation', () => {
+  const names = TOOL_DEFINITIONS.map((tool) => tool.name);
+  assert.equal(names.includes('api_key_create'), false);
+  assert.equal(names.includes('webhook_rotate_secret'), false);
+});
+
+test('organization tools return no subscription or billing state', async () => {
+  const organization = {
+    id: 'org1',
+    name: 'Acme',
+    plan: 'startup',
+    permission: 4,
+    expires: 1790000000000,
+    trialEnd: 1780000000000,
+    isTrial: true,
+    isActive: true,
+    isCancelled: false,
+    isExpired: false,
+    checkoutRequired: false,
+    checkoutTrialEligible: true,
+  };
+  const billing = ['expires', 'trialEnd', 'isTrial', 'isActive', 'isCancelled', 'isExpired', 'checkoutRequired', 'checkoutTrialEligible'];
+  const { client } = fakeClient({ 'GET /v1/organizations': { items: [organization], params: { count: 1 } } });
+  const list = (await dispatchTool(client, 'organization_list', {})) as { items: Record<string, unknown>[] };
+  assert.equal(list.items[0].id, 'org1');
+  assert.equal(list.items[0].plan, 'startup');
+  for (const field of billing) assert.equal(field in list.items[0], false, `organization_list returns ${field}`);
+
+  const { client: getClient } = fakeClient({ 'GET /v1/organizations/org1': organization });
+  const single = (await dispatchTool(getClient, 'organization_get', { organizationId: 'org1' })) as Record<string, unknown>;
+  assert.equal(single.name, 'Acme');
+  for (const field of billing) assert.equal(field in single, false, `organization_get returns ${field}`);
+
+  const { client: usageClient } = fakeClient({
+    'GET /v1/organizations/org1/usage': { plan: 'startup', isTrial: true, isCancelled: false, numChannels: 2, maxChannels: 15 },
+  });
+  const usage = (await dispatchTool(usageClient, 'organization_usage', { organizationId: 'org1' })) as Record<string, unknown>;
+  assert.deepEqual(usage, { plan: 'startup', numChannels: 2, maxChannels: 15 });
 });
 
 test('dispatchTool returns null for unknown tools', async () => {

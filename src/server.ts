@@ -7,6 +7,7 @@
 
 import { McpServer, ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { OAUTH_SCOPES } from './auth.js';
 import { FirstReplyApiError, FirstReplyClient } from './client.js';
 import { dispatchTool, TOOL_DEFINITIONS } from './tools.js';
 import { SERVER_NAME, SERVER_VERSION } from './version.js';
@@ -23,9 +24,17 @@ import {
 
 export { SERVER_NAME, SERVER_VERSION };
 
+/** The informational plans page, the only place a tool result points to about plans. */
+const PLANS_URL = 'https://firstreply.ai/pricing';
+
+/** How the tools of the HTTP endpoint sign in, which ChatGPT reads per tool to offer the sign-in. */
+const HOSTED_SECURITY_SCHEMES = [{ type: 'oauth2', scopes: OAUTH_SCOPES }];
+
 export interface FirstReplyServerOptions {
   /** Bearer token: an organization API key ("fr_...") or the access token of an OAuth sign-in (a user JWT). */
   token?: string;
+  /** The HTTP endpoint, where hosts sign in with OAuth: its tools declare that in `securitySchemes`. */
+  hosted?: boolean;
 }
 
 export function createServer(options: FirstReplyServerOptions = {}): McpServer {
@@ -54,7 +63,9 @@ export function createServer(options: FirstReplyServerOptions = {}): McpServer {
         description: tool.description,
         inputSchema: z.object(tool.inputSchema),
         annotations: tool.annotations,
-        _meta: toolWidgetMeta(tool.name),
+        _meta: options.hosted
+          ? { ...toolWidgetMeta(tool.name), securitySchemes: HOSTED_SECURITY_SCHEMES }
+          : toolWidgetMeta(tool.name),
       },
       async (args) => {
         try {
@@ -99,7 +110,9 @@ function formatError(error: unknown): string {
       return 'Authentication failed (401). Sign in again, or check that the organization API key (fr_...) is valid; regenerate it in FirstReply under Organization Settings if needed.';
     }
     if (error.status === 402) {
-      return 'This feature is not available on the organization\'s current plan (402). Upgrade the plan in FirstReply to use it.';
+      // No upgrade prompt and no checkout link: OpenAI forbids selling subscriptions inside
+      // ChatGPT, and naming the informational plans page is what it allows.
+      return `This feature is not part of the organization's current plan (402). The plans are described at ${PLANS_URL}.`;
     }
     return error.message;
   }

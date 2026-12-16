@@ -70,7 +70,7 @@ after(() => {
 });
 
 /** Lists the tools, calls organization_list and checks that the call reached the API with the key. */
-async function exercise(client: Client): Promise<void> {
+async function exercise(client: Client, hosted = false): Promise<void> {
   const { tools } = await client.listTools();
   assert.equal(tools.length, TOOL_DEFINITIONS.length);
   const list = tools.find((tool) => tool.name === 'conversation_list');
@@ -80,6 +80,13 @@ async function exercise(client: Client): Promise<void> {
   assert.deepEqual(schema.required, ['organizationId']);
   assert.equal(list.annotations?.readOnlyHint, true);
   assert.equal(list.title, 'Conversation List');
+  // The HTTP endpoint's tools say they sign in with OAuth, which ChatGPT reads per tool; stdio uses a key
+  const schemes = (tool: (typeof tools)[number]) => (tool._meta as { securitySchemes?: unknown } | undefined)?.securitySchemes;
+  if (hosted) {
+    assert.ok(tools.every((tool) => JSON.stringify(schemes(tool)) === JSON.stringify([{ type: 'oauth2', scopes: ['openid', 'profile', 'email'] }])));
+  } else {
+    assert.ok(tools.every((tool) => schemes(tool) === undefined));
+  }
 
   apiCalls.length = 0;
   const result = await client.callTool({ name: 'organization_list', arguments: {} });
@@ -180,12 +187,17 @@ describe('http', () => {
       );
       try {
         assert.equal(client.getProtocolEra(), era);
-        await exercise(client);
+        await exercise(client, true);
       } finally {
         await client.close();
       }
     });
   }
+
+  test('the OpenAI domain challenge is 404 without a token', async () => {
+    const response = await fetch(`${baseUrl}/.well-known/openai-apps-challenge`);
+    assert.equal(response.status, 404);
+  });
 
   test('a 2025-era initialize negotiates the requested version', async () => {
     const response = await fetch(`${baseUrl}/`, {
@@ -257,6 +269,7 @@ describe('http', () => {
       const resource = (await (await fetch(`${baseUrl}${path}`)).json()) as Record<string, unknown>;
       assert.equal(resource.resource, 'https://mcp.example.test');
       assert.deepEqual(resource.authorization_servers, [apiUrl]);
+      assert.deepEqual(resource.scopes_supported, ['openid', 'profile', 'email']);
     }
     // The API's own document, served from this origin for older clients
     const server = (await (await fetch(`${baseUrl}/.well-known/oauth-authorization-server`)).json()) as Record<string, unknown>;
